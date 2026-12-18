@@ -28,3 +28,10 @@ A 15-minute scoped token is returned only when all four pass. At every access at
 - Financial benefit allocation or real-world benefit verification
 
 The released code purposefully does not use React, TypeScript, Fastify or PostgreSQL; this first prototype is dependency-free to make the policy logic verifiable offline.
+
+
+## v0.3 consent journey
+
+The original four-gate lab is unchanged in scope. The new `/journey.html` sends six enumerated fictional choices to `POST /api/demo/journey`. The handler requires the demo-operator header and JSON, then creates an isolated `CommonsGate` instance for every replay. Seven participants have predefined purpose-specific permission; one starts pending. A first decision can only be recorded by the corresponding fictional actor.
+
+The optional fifth gate on the journey request requires a benefit plan. Both community review and steward check bind to the request-terms hash (including the proposed plan). Access rechecks terms, policy and permissions. The response contains no tokens or raw participant information. Benefit tracking is an illustrative promise and evidence acknowledgement, not real benefit enforcement or verification. There is no cross-request persistence or actual community ownership.
