@@ -3,6 +3,7 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const { CommonsGate }=require('./engine');
+const { simulateJourney }=require('./journey');
 
 const gate=new CommonsGate();
 const root=path.resolve(__dirname,'..','public');
@@ -32,6 +33,11 @@ async function route(req,res){
       if(req.method==='POST'&&pathname==='/api/demo/run'){
         const body=await bodyJson(req);return send(res,200,gate.runScenario(actor,body.scenario));
       }
+      if(req.method==='POST'&&pathname==='/api/demo/journey'){
+        gate.requireActor(actor,['demo-operator']);
+        if(!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return send(res,415,{error:'JSON_REQUIRED',message:'Use application/json.'});
+        return send(res,200,simulateJourney(await bodyJson(req)));
+      }
       const rev=pathname.match(/^\/api\/requests\/(R-\d{3})\/reviews$/);
       if(req.method==='POST'&&rev){const body=await bodyJson(req);return send(res,200,gate.addReview(actor,rev[1],body.vote));}
       const steward=pathname.match(/^\/api\/requests\/(R-\d{3})\/steward-check$/);
@@ -47,7 +53,7 @@ async function route(req,res){
     }catch(e){return send(res,e.status||500,{error:e.code||'INTERNAL_ERROR',message:e.status?e.message:'Internal demo error'});}
   }
   if(req.method!=='GET')return send(res,405,'Method Not Allowed','text/plain');
-  const assets={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/review.html':'review.html','/review.js':'review.js','/review.css':'review.css'};
+  const assets={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/review.html':'review.html','/review.js':'review.js','/review.css':'review.css','/journey.html':'journey.html','/journey.js':'journey.js','/journey.css':'journey.css','/journey-copy.js':'journey-copy.js'};
   const filename=assets[pathname];
   if(!filename)return send(res,404,'Not Found','text/plain');
   fs.readFile(path.join(root,filename),(err,data)=>{
@@ -56,6 +62,7 @@ async function route(req,res){
   });
 }
 function start(port=process.env.PORT||4173,host='127.0.0.1'){
+  if(host!=='127.0.0.1')throw new Error('CommonsGate must bind to 127.0.0.1');
   const server=http.createServer((req,res)=>{route(req,res).catch(e=>send(res,500,{error:'SERVER_ERROR',message:'Unexpected local demo error'}));});
   server.listen(port,host,()=>console.log(`CommonsGate synthetic demo available at http://${host}:${server.address().port}`));
   return server;
