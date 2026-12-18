@@ -1,4 +1,4 @@
-# CommonsGate — Community-governed AI data-access lab (v0.2)
+# CommonsGate — Community-governed AI data-access lab (v0.3)
 
 **A working, dependency-free local proof of concept:** community governance and an individual's permission can prevent access to a fabricated research dataset. The local web interface runs three real API-driven scenarios: **allow**, **deny by community veto**, and **revoke after individual withdrawal**.
 
@@ -7,6 +7,19 @@
 ![CommonsGate local demo, fictional data](assets/CommonsGate_POC_Preview.png)
 
 **Quick links:** [Reviewer guide](docs/REVIEWER_GUIDE.md) · [Two-minute demo](docs/DEMO_SCRIPT.md) · [Security limitations](SECURITY.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
+
+## v0.3: accessible consent and community governance lab
+
+Open **http://127.0.0.1:4173/journey.html** after starting the local server. The new mobile-friendly, keyboard-operable lab offers an English interface and a **draft Yorùbá translation** for fluent-speaker review. Explore the same fictional research request through individual permission, community votes, a simulated steward check and a proposed non-monetary benefit plan.
+
+- The selected fictional participant starts undecided; refusing or delaying blocks access even if all reviewers approve.
+- Both fictional reviewers must approve the specific terms, and either can veto. Neither can override individual refusal.
+- The additional benefit-plan gate requires a proposed plan; changing the plan invalidates prior approvals and grants.
+- Withdrawal blocks later gateway access. It does not undo previous disclosure or AI training.
+- Proposed, committed, sample evidence submitted and sample evidence acknowledged are distinguished; **no real delivery is verified** and benefits are not payment for permission.
+- Each request replays fixed choices in a fresh in-memory engine. It does not expose grant tokens, accept personal information, persist choices, or modify the original lab's state.
+
+See [v0.3 walkthrough and evaluation limits](docs/validation/V03_JOURNEY.md). This release is a design experiment, not a validated translation, a community-owned deployment, a consent instrument or research ethics approval. No SRHIN/Mozilla partnership or endorsement is claimed.
 
 ## v0.2: governance validation kit (not yet field-validated)
 
@@ -29,7 +42,7 @@ npm start
 
 Open **http://127.0.0.1:4173** on the same computer. Select a scenario and click **Run scenario**. You can run a different scenario immediately; each run resets the fictional data.
 
-To run the tests (22 automated checks in this release):
+To run the automated checks:
 
 ```bash
 npm test
@@ -64,6 +77,7 @@ The engine also prevents wrong-role actions, access with expired tokens, changed
 | GET | `/api/health`, `/api/state`, `/api/public/benefits` | None |
 | POST | `/api/demo/run` `{ "scenario": "allow" / "deny" / "revoke" }` | `demo-operator` |
 | POST | `/api/demo/reset` | `demo-operator` |
+| POST | `/api/demo/journey` (fixed choices; fresh replay) | `demo-operator` |
 | POST | `/api/requests/R-001/reviews` `{ "vote": "APPROVE" / "REJECT" }` | `river-reviewer-1` or `river-reviewer-2` |
 | POST | `/api/requests/R-001/steward-check` `{ "ethicsStatus": "APPROVED" }` | `river-steward` |
 | POST | `/api/requests/R-001/evaluate` | `researcher-1` |
