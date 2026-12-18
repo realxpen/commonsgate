@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CommonsGate fictional research consent and community decision journey">
+  <title>CommonsGate — Consent and community lab</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/journey.css">
+  <script defer src="/journey-copy.js"></script>
+  <script defer src="/journey.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-copy="skip">Skip to main content</a>
+  <header class="top">
+    <a class="brand" href="/">commons<strong>gate</strong></a>
+    <nav aria-label="Lab navigation"><a href="/" data-copy="lab">Policy lab</a><a href="/review.html" data-copy="review">Review kit</a></nav>
+    <label for="language" class="language"><span data-copy="language">Language</span>
+      <select id="language"><option value="en" lang="en">English</option><option value="yo" lang="yo">Yorùbá (draft)</option></select>
+    </label>
+  </header>
+  <main id="main" class="shell">
+    <div class="intro">
+      <p class="eyebrow" data-copy="eyebrow">V0.3 · SYNTHETIC RESEARCH SIMULATION</p>
+      <h1 data-copy="title">Your information. Your decision.</h1>
+      <p class="lede" data-copy="intro">Try the choices of a fictional participant, community reviewers and a data steward. See how their decisions affect research access.</p>
+    </div>
+    <aside class="notice">
+      <strong data-copy="noticeTitle">A practice exercise, not real consent.</strong>
+      <p data-copy="notice">All people, data, decisions and benefits are invented. No health details or personal information are requested. Choices are replayed in memory on this local machine and are not saved. This is not approved research or a clinical service.</p>
+      <p data-copy="translation">The Yorùbá wording is a draft for fluent-speaker review, not a validated consent translation.</p>
+    </aside>
+    <div class="layout">
+      <form id="journey-form" autocomplete="off">
+        <section class="panel">
+          <p class="step" data-copy="requestStep">The fictional request</p>
+          <h2 data-copy="requestTitle">Wellbeing survey research</h2>
+          <p data-copy="requestText">A fictional researcher asks to analyse group-level wellbeing survey findings. Only a made-up group summary can be returned. The request does not allow selling information or training an AI model.</p>
+          <label for="benefitPlan" data-copy="benefitLabel">What should the researcher promise to return to the community?</label>
+          <select id="benefitPlan" name="benefitPlan">
+            <option value="NONE" data-copy="planNone">No benefit plan proposed</option>
+            <option value="PLAIN_LANGUAGE_SUMMARY" data-copy="planSummary">A findings summary in simple language</option>
+            <option value="COMMUNITY_WORKSHOP" data-copy="planWorkshop">A discussion of findings with the community</option>
+          </select>
+          <p class="hint" data-copy="benefitHint">In this exercise, a proposed plan is required. Fictional reviewers may accept or reject the whole request, including its plan. A promise is not delivery.</p>
+        </section>
+        <section class="panel">
+          <p class="step" data-copy="individualStep">Individual choice</p>
+          <h2 data-copy="individualTitle">Do you permit this use?</h2>
+          <p data-copy="individualText">Play one fictional participant. Seven others already gave permission for this specific use. Your choice is independent of the community vote. You can say no or decide later without losing care or services. You may withdraw permission for future access, but this cannot erase earlier disclosures or model training.</p>
+          <fieldset><legend data-copy="choiceLabel">Choose one</legend>
+            <label class="choice"><input type="radio" name="consent" value="PENDING" checked><span data-copy="consentPending">Not now / I need more information</span></label>
+            <label class="choice"><input type="radio" name="consent" value="GRANTED"><span data-copy="consentGrant">Yes, only for this stated purpose</span></label>
+            <label class="choice"><input type="radio" name="consent" value="DECLINED"><span data-copy="consentDecline">No, I do not permit this use</span></label>
+            <label class="choice"><input type="radio" name="consent" value="WITHDRAW_AFTER_ACCESS"><span data-copy="consentWithdraw">Try giving permission, then withdrawing it</span></label>
+          </fieldset>
+        </section>
+        <section class="panel">
+          <p class="step" data-copy="communityStep">Community decision</p>
+          <h2 data-copy="communityTitle">Review the request and its proposed benefit</h2>
+          <p data-copy="communityText">In this invented rule, both fictional community reviewers must approve and either can veto. No community approval can override an individual's refusal. Who represents a real community and how appeals work must be decided with that community.</p>
+          <div class="two">
+            <div><label for="reviewer1" data-copy="reviewer1">Community reviewer 1</label><select id="reviewer1" name="reviewer1"><option value="PENDING" data-copy="pending">Not decided</option><option value="APPROVE" data-copy="approve">Approve</option><option value="REJECT" data-copy="veto">Reject / veto</option></select></div>
+            <div><label for="reviewer2" data-copy="reviewer2">Community reviewer 2</label><select id="reviewer2" name="reviewer2"><option value="PENDING" data-copy="pending">Not decided</option><option value="APPROVE" data-copy="approve">Approve</option><option value="REJECT" data-copy="veto">Reject / veto</option></select></div>
+          </div>
+          <label for="steward" data-copy="steward">Fictional data steward check</label>
+          <select id="steward" name="steward"><option value="PENDING" data-copy="pending">Not decided</option><option value="APPROVED" data-copy="approve">Approve</option><option value="REJECTED" data-copy="reject">Reject</option></select>
+          <p class="hint" data-copy="stewardHint">This is a simulated prerequisite, not ethics approval.</p>
+        </section>
+        <section class="panel">
+          <p class="step" data-copy="followStep">Benefit follow-up</p>
+          <h2 data-copy="followTitle">Was there any evidence of a benefit?</h2>
+          <p data-copy="followText">If access succeeds, try a fictional follow-up. The research team is responsible for returning the promised benefit; community representatives review the sample evidence. No actual delivery is verified, and benefits are not payment for consent.</p>
+          <label for="evidence" data-copy="evidenceLabel">Simulated progress</label>
+          <select id="evidence" name="evidence"><option value="NONE" data-copy="evidenceNone">No evidence yet</option><option value="SUBMITTED" data-copy="evidenceSubmitted">Fictional sample evidence submitted</option><option value="ACKNOWLEDGED" data-copy="evidenceAcknowledged">Fictional reviewers acknowledge sample evidence</option></select>
+        </section>
+        <div class="actions"><button type="submit" id="run" data-copy="run">Evaluate choices</button><button type="reset" class="secondary" data-copy="reset">Start again</button></div>
+        <p id="status" role="status" aria-live="polite" class="hint"></p>
+      </form>
+      <section class="panel result" aria-labelledby="result-title">
+        <h2 id="result-title" data-copy="resultTitle">What happens?</h2>
+        <p id="empty" data-copy="empty">Make your choices, then evaluate them. No decision is assumed.</p>
+        <div id="outcome" hidden>
+          <h3 id="decision" tabindex="-1"></h3>
+          <p id="later"></p>
+          <h4 data-copy="checkTitle">Checks before access</h4>
+          <ul id="checks" class="checks"></ul>
+          <h4 data-copy="whyTitle">Why this decision?</h4>
+          <ul id="reasons"></ul>
+          <h4 data-copy="consentResultTitle">Final individual permission</h4>
+          <p id="consent-result"></p>
+          <h4 data-copy="benefitResultTitle">Community benefit status</h4>
+          <p id="benefit-result"></p>
+          <p class="hint" data-copy="benefitDisclaimer">No actual benefit delivery or community endorsement is verified.</p>
+          <details><summary data-copy="auditTitle">Show fictional decision trail</summary><ol id="events"></ol><p id="integrity"></p></details>
+        </div>
+      </section>
+    </div>
+    <footer><a href="/" data-copy="lab">Policy lab</a><a href="/review.html" data-copy="review">Review kit</a><span data-copy="footer">Local-only v0.3 · No partner endorsement</span></footer>
+  </main>
+</body>
+</html>
