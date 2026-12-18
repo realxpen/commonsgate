@@ -1,4 +1,4 @@
-# CommonsGate — Community-governed AI data-access lab (v0.3)
+# CommonsGate — Community-governed AI data-access lab (v0.4)
 
 **A working, dependency-free local proof of concept:** community governance and an individual's permission can prevent access to a fabricated research dataset. The local web interface runs three real API-driven scenarios: **allow**, **deny by community veto**, and **revoke after individual withdrawal**.
 
@@ -7,6 +7,18 @@
 ![CommonsGate local demo, fictional data](assets/CommonsGate_POC_Preview.png)
 
 **Quick links:** [Reviewer guide](docs/REVIEWER_GUIDE.md) · [Two-minute demo](docs/DEMO_SCRIPT.md) · [Security limitations](SECURITY.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
+
+## v0.4: privacy, security and governance safeguards
+
+Open **http://127.0.0.1:4173/governance.html** after starting the local server. Five independent fictional replays explore conflicts of interest, appeals, refusals and disputed benefits through the existing policy engine.
+
+- A declared conflict blocks subsequent access, including an earlier grant. A recusal cannot erase an existing veto.
+- An appeal submits a distinct revised fictional request with a changed benefit plan; fresh community and steward approvals are required. The original veto remains. Individual refusal still blocks access.
+- A disputed benefit places future gateway access on hold, without certifying delivery or undoing past disclosure.
+- The minimized public event trail contains sequence numbers, fictional request labels, decisions, reason codes and linked hashes only. The replay never returns grant tokens, participant records or private metadata.
+- Local HTTP Host/Origin/Fetch Metadata checks, strict JSON fields and types, byte limits, bounded legacy event accumulation, browser permissions restrictions and connection limits reduce accidental exposure and malformed requests. **They do not provide authentication or production security.**
+
+See [v0.4 walkthrough and threat model](docs/validation/V04_HARDENING.md). The examples do not establish a legitimate community constitution, independent appeal authority or real-world benefit verification. Keep all four labs local and synthetic.
 
 ## v0.3: accessible consent and community governance lab
 
@@ -78,6 +90,7 @@ The engine also prevents wrong-role actions, access with expired tokens, changed
 | POST | `/api/demo/run` `{ "scenario": "allow" / "deny" / "revoke" }` | `demo-operator` |
 | POST | `/api/demo/reset` | `demo-operator` |
 | POST | `/api/demo/journey` (fixed choices; fresh replay) | `demo-operator` |
+| POST | `/api/demo/governance` `{ "scenario": "conflict" }` (fixed choices; fresh replay) | `demo-operator` |
 | POST | `/api/requests/R-001/reviews` `{ "vote": "APPROVE" / "REJECT" }` | `river-reviewer-1` or `river-reviewer-2` |
 | POST | `/api/requests/R-001/steward-check` `{ "ethicsStatus": "APPROVED" }` | `river-steward` |
 | POST | `/api/requests/R-001/evaluate` | `researcher-1` |
