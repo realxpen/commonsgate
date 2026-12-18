@@ -1,6 +1,6 @@
 # Security and responsible demonstration
 
-**Do not deploy CommonsGate v0.1 on a publicly reachable server.** This is an educational local demo with entirely fabricated data and intentionally impersonable actors. Its API header `x-demo-actor` is not authentication. Running behind a public reverse proxy, exposing port 4173, or adding real participants would create risks.
+**Do not deploy CommonsGate on a publicly reachable server.** This is an educational local demo with entirely fabricated data and intentionally impersonable actors. Its API header `x-demo-actor` is not authentication. Running behind a public reverse proxy, exposing port 4173, or adding real participants would create risks.
 
 ## What is safe to publish
 
@@ -34,3 +34,10 @@ Do not include patient data, secrets or sensitive materials in a public issue. I
 ## Version 0.2 review worksheet
 
 The local review worksheet accepts predefined responses and can export an on-device JSON file. It provides **no API submission, database storage, analytics, browser storage, or identifying fields**. Exported files may still be sensitive in small groups; do not commit them, upload them to issues, or publicly release respondent-level results. No external field study or host endorsement is implied. The API stays on 127.0.0.1 and must not be publicly deployed.
+
+
+## Version 0.3 consent journey
+
+The journey endpoint accepts exactly six predefined enum choices and rejects unknown fields. Each replay uses a fresh synthetic in-memory engine; it returns only check results, fictional benefit status and a redacted event trail, never a grant token. The server rejects non-loopback bind addresses. Simulated roles still are not authentication, and a local reverse proxy could still expose the service: do not deploy it publicly.
+
+The two sample benefit plans and the evidence states are invented, not payment, proof of delivery, or evidence of community approval. The draft Yorùbá translation has not undergone fluent-speaker, domain, accessibility or consent comprehension validation. No patient or community testing is authorized by this release.
