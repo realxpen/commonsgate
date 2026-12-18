@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CommonsGate — Governance safeguards</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/journey.css">
+  <script defer src="/governance.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="top">
+    <a class="brand" href="/">commons<strong>gate</strong></a>
+    <nav aria-label="Lab navigation"><a href="/">Policy lab</a><a href="/journey.html">Consent lab</a><a href="/review.html">Review kit</a></nav>
+  </header>
+  <main id="main" class="shell">
+    <div class="intro"><p class="eyebrow">V0.4 · SYNTHETIC RESEARCH SIMULATION</p>
+      <h1>What happens when a decision is challenged?</h1>
+      <p class="lede">Explore how conflicts, appeals and disputed benefits affect access. Community reviewers cannot remove individual consent protections.</p></div>
+    <aside class="notice"><strong>Fictional governance exercise only.</strong><p>All choices and results are invented. Nothing is saved; no real participant data, authentication, benefit delivery or community mandate is involved. These rules are examples to critique, not a recommendation for real communities.</p></aside>
+    <div class="layout">
+      <section class="panel">
+        <h2>Choose a governance scenario</h2>
+        <form id="governance-form">
+          <fieldset><legend>What happens?</legend>
+            <label class="choice"><input type="radio" name="scenario" value="conflict" checked><span><strong>Reviewer declares a conflict</strong><br>Access initially succeeds; a reviewer later recuses and future access is blocked.</span></label>
+            <label class="choice"><input type="radio" name="scenario" value="appeal-pending"><span><strong>Appeal awaiting fresh review</strong><br>A veto remains in force when a revised benefit plan is submitted without approvals.</span></label>
+            <label class="choice"><input type="radio" name="scenario" value="appeal-reviewed"><span><strong>Revised request reviewed</strong><br>New approvals may permit a distinct revised request. The original veto remains.</span></label>
+            <label class="choice"><input type="radio" name="scenario" value="appeal-refusal"><span><strong>Individual refusal remains during an appeal</strong><br>Even fresh community and steward approvals cannot override refusal.</span></label>
+            <label class="choice"><input type="radio" name="scenario" value="benefit-dispute"><span><strong>Community disputes a promised benefit</strong><br>Future gateway access is placed on hold; actual delivery remains unverified.</span></label>
+          </fieldset>
+          <div class="actions"><button type="submit" id="run">Run scenario</button><button type="reset" class="secondary">Reset</button></div>
+          <p id="status" class="hint" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="panel result" aria-labelledby="result-title">
+        <h2 id="result-title">Decision and accountability</h2>
+        <p id="empty">Choose a scenario and run it to see the actual policy checks.</p>
+        <div id="outcome" hidden>
+          <h3 id="headline" tabindex="-1"></h3>
+          <dl id="details"></dl>
+          <p class="hint">The audit below is a minimized, hash-linked projection of fictional events. It is not immutable, authenticated, or independently verified.</p>
+          <details><summary>Show decision trail</summary><ol id="events"></ol><p id="integrity"></p></details>
+          <p class="hint">Earlier data disclosures cannot be undone by blocking future access. A real appeal process would require legitimate independent representatives and appropriate safeguards.</p>
+        </div>
+      </section>
+    </div>
+    <footer><a href="/">Policy lab</a><a href="/journey.html">Consent lab</a><span>Local-only v0.4 · Synthetic data</span></footer>
+  </main>
+</body>
+</html>
