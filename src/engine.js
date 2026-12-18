@@ -8,6 +8,8 @@ const REASONS = {
   DENIED_COMMUNITY_QUORUM: 'Required community approvals have not been collected.',
   DENIED_COMMUNITY_POLICY: 'The proposed use is not permitted by the community policy.',
   DENIED_INDIVIDUAL_PERMISSION: 'One or more fictional participants do not permit this use.',
+  DENIED_REVIEWER_CONFLICT: 'A declared conflict excludes the reviewer from this decision.',
+  DENIED_BENEFIT_DISPUTE: 'A fictional benefit dispute places this request on hold.',
   DENIED_BENEFIT_PLAN: 'The fictional community requires a proposed benefit plan before access.',
   DENIED_STEWARD_REVIEW: 'An approved and current data-steward check is required.',
   DENIED_NO_VALID_GRANT: 'No valid, scoped access grant was supplied.',
@@ -25,7 +27,7 @@ class CommonsGate {
   constructor({now=()=>Date.now(),randomBytes=(n)=>crypto.randomBytes(n)}={}){
     this.now=now;this.randomBytes=randomBytes;this.reset();
   }
-  reset(){this.db=makeFixtures();this.sequence=0;return this.state();}
+  reset(){this.db=makeFixtures();this.db.conflicts=[];this.db.benefitDisputes=[];this.sequence=0;return this.state();}
   at(){return new Date(this.now()).toISOString();}
   getRequest(id){const req=this.db.requests.find(r=>r.id===id);if(!req)throw failure('NOT_FOUND',404);return req;}
   getDataset(id){const data=this.db.datasets.find(d=>d.id===id);if(!data)throw failure('NOT_FOUND',404);return data;}
@@ -39,18 +41,35 @@ class CommonsGate {
     return structuredClone(entry);
   }
   verifyReceipts(){
-    let prevHash='GENESIS';
+    let prevHash='GENESIS',seq=0;
     for(const r of this.db.receipts){
-      if(r.prevHash!==prevHash)return false;
+      if(r.seq!==++seq||r.prevHash!==prevHash)return false;
       const {hash,...unhashed}=r;
       if(digest(unhashed)!==hash)return false;
       prevHash=hash;
     }
-    return true;
+    return seq===this.sequence;
+  }
+  declareConflict(actor,requestId){
+    const req=this.getRequest(requestId),data=this.getDataset(req.datasetId);
+    this.requireActor(actor,this.db.reviewerIds[data.communityId]);
+    if(this.db.conflicts.some(c=>c.requestId===requestId&&c.reviewerId===actor))throw failure('DUPLICATE_CONFLICT',409);
+    this.db.conflicts.push({requestId,reviewerId:actor});
+    this.receipt(requestId,'REVIEWER_RECUSED',['DENIED_REVIEWER_CONFLICT'],{reviewerId:actor});
+  }
+  disputeBenefit(actor,requestId){
+    const req=this.getRequest(requestId),data=this.getDataset(req.datasetId);
+    this.requireActor(actor,this.db.reviewerIds[data.communityId]);
+    if(this.db.conflicts.some(c=>c.requestId===requestId&&c.reviewerId===actor))throw failure('DENIED_REVIEWER_CONFLICT');
+    if(!req.benefitPlanRequired||!req.benefitPlan||!this.db.receipts.some(r=>r.requestId===requestId&&r.decision==='ACCESS_ALLOWED'))throw failure('NO_BENEFIT_COMMITMENT',409);
+    if(this.db.benefitDisputes.includes(requestId))throw failure('DUPLICATE_DISPUTE',409);
+    this.db.benefitDisputes.push(requestId);
+    this.receipt(requestId,'BENEFIT_DISPUTED',['DENIED_BENEFIT_DISPUTE']);
   }
   addReview(actor,requestId,vote){
     const req=this.getRequest(requestId),data=this.getDataset(req.datasetId);
     this.requireActor(actor,this.db.reviewerIds[data.communityId]);
+    if(this.db.conflicts.some(c=>c.requestId===requestId&&c.reviewerId===actor))throw failure('DENIED_REVIEWER_CONFLICT');
     if(!['APPROVE','REJECT'].includes(vote))throw failure('INVALID_VOTE',400);
     const existing=this.db.reviews.find(r=>r.requestId===requestId&&r.reviewerId===actor);
     if(existing)throw failure('DUPLICATE_REVIEW',409);
@@ -71,8 +90,9 @@ class CommonsGate {
   }
   checks(req){
     const data=this.getDataset(req.datasetId),policy=this.getPolicy(data.id);
-    const votes=this.db.reviews.filter(r=>r.requestId===req.id&&r.policyVersion===policy.version&&r.termsHash===digest(requestTerms(req)));
-    const veto=votes.some(r=>r.vote==='REJECT');
+    const conflicted=new Set(this.db.conflicts.filter(c=>c.requestId===req.id).map(c=>c.reviewerId));
+    const votes=this.db.reviews.filter(r=>r.requestId===req.id&&r.policyVersion===policy.version&&r.termsHash===digest(requestTerms(req))&&!conflicted.has(r.reviewerId));
+    const veto=this.db.reviews.some(r=>r.requestId===req.id&&r.policyVersion===policy.version&&r.termsHash===digest(requestTerms(req))&&r.vote==='REJECT');
     const approvals=new Set(votes.filter(r=>r.vote==='APPROVE').map(r=>r.reviewerId));
     const policyPass=policy.allowedPurposes.includes(req.purpose)&&(!req.commercialUse||!policy.bannedUses.includes('commercial_sale'))&&(!req.modelTraining||!policy.bannedUses.includes('model_training'));
     const communityPass=!veto&&approvals.size>=policy.minApprovals;
@@ -82,6 +102,8 @@ class CommonsGate {
     const stewardPass=Boolean(steward&&steward.ethicsStatus==='APPROVED'&&new Date(steward.expiresAt).getTime()>this.now()&&steward.termsHash===digest(requestTerms(req)));
     const benefitPass=!req.benefitPlanRequired||Boolean(req.benefitPlan);
     const reasons=[];
+    if(this.db.benefitDisputes.includes(req.id))reasons.push('DENIED_BENEFIT_DISPUTE');
+    if(conflicted.size)reasons.push('DENIED_REVIEWER_CONFLICT');
     if(!policyPass)reasons.push('DENIED_COMMUNITY_POLICY');
     if(veto)reasons.push('DENIED_COMMUNITY_VETO');
     else if(!communityPass)reasons.push('DENIED_COMMUNITY_QUORUM');
@@ -167,7 +189,7 @@ class CommonsGate {
   state(){
     const d=this.db;
     const r=d.requests[0];
-    return {project:'CommonsGate',version:'0.3.0',demoOnly:true,counts:{participants:d.participants.length,communities:d.communities.length,datasets:d.datasets.length,policies:d.policies.length,requests:d.requests.length,benefitCommitments:d.benefitCommitments.length},communities:d.communities,datasets:d.datasets.map(x=>({...x,participantIds:undefined,participantCount:x.participantIds.length})),currentRequest:{...r,termsHash:digest(requestTerms(r))},checks:this.checks(r),consents:d.consents.filter(c=>c.datasetId==='D-001').map(c=>({id:c.id,participantId:c.participantId,status:c.status,version:c.version})),reviews:d.reviews.filter(v=>v.requestId==='R-001'),steward:d.stewardChecks.find(s=>s.requestId==='R-001')||null,grants:d.grants.filter(g=>g.requestId==='R-001').map(g=>({id:g.id,issuedAt:g.issuedAt,expiresAt:g.expiresAt,revokedAt:g.revokedAt})),receipts:d.receipts.slice(-20),publicBenefits:this.publicBenefits(),receiptChainValid:this.verifyReceipts()};
+    return {project:'CommonsGate',version:'0.4.0',demoOnly:true,counts:{participants:d.participants.length,communities:d.communities.length,datasets:d.datasets.length,policies:d.policies.length,requests:d.requests.length,benefitCommitments:d.benefitCommitments.length},communities:d.communities,datasets:d.datasets.map(x=>({...x,participantIds:undefined,participantCount:x.participantIds.length})),currentRequest:{...r,termsHash:digest(requestTerms(r))},checks:this.checks(r),consents:d.consents.filter(c=>c.datasetId==='D-001').map(c=>({id:c.id,participantId:c.participantId,status:c.status,version:c.version})),reviews:d.reviews.filter(v=>v.requestId==='R-001'),steward:d.stewardChecks.find(s=>s.requestId==='R-001')||null,grants:d.grants.filter(g=>g.requestId==='R-001').map(g=>({id:g.id,issuedAt:g.issuedAt,expiresAt:g.expiresAt,revokedAt:g.revokedAt})),receipts:d.receipts.slice(-20),publicBenefits:this.publicBenefits(),receiptChainValid:this.verifyReceipts()};
   }
   runScenario(actor,scenario){
     this.requireActor(actor,['demo-operator']);
